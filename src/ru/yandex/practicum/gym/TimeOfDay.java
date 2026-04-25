@@ -30,14 +30,25 @@ public class TimeOfDay implements Comparable<TimeOfDay> {
 
     @Override
     public int hashCode() {
+
         return Objects.hash(hours, minutes);
     }
 
     public int getHours() {
+
         return hours;
     }
 
     public int getMinutes() {
+
         return minutes;
+    }
+
+    @Override
+    public String toString() {
+        if (minutes == 0 || minutes < 10) {
+            return hours + ":" + minutes + "0";
+        }
+        return hours + ":" + minutes;
     }
 }

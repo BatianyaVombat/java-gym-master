@@ -19,18 +19,30 @@ public class TrainingSession {
     }
 
     public Group getGroup() {
+
         return group;
     }
 
     public Coach getCoach() {
+
         return coach;
     }
 
     public DayOfWeek getDayOfWeek() {
+
         return dayOfWeek;
     }
 
     public TimeOfDay getTimeOfDay() {
+
         return timeOfDay;
+    }
+
+    @Override
+    public String toString() {
+        return group +
+                "\n Тренер: " + coach +
+                "\n День недели: " + dayOfWeek +
+                "\n Время начала: " + timeOfDay;
     }
 }
