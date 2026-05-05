@@ -1,12 +1,12 @@
 package ru.yandex.practicum.gym;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class Timetable {
 
     private final Map<DayOfWeek, Map<TimeOfDay, List<TrainingSession>>> timetable;
-    private final Map<DayOfWeek, List<TrainingSession>> allSessionsByDay; //доп для получения всех тренировок
-    private static final Comparator<TrainingSession> TRAINING_SESSION_COMPARATOR = new Comparator<TrainingSession>() {
+    private static final Comparator<TrainingSession> TRAINING_SESSION_COMPARATOR = new Comparator<>() {
         @Override
         public int compare(TrainingSession s1, TrainingSession s2) {
             TimeOfDay t1 = s1.getTimeOfDay();
@@ -18,23 +18,12 @@ public class Timetable {
         }
     };
 
-    private static final Comparator<Map.Entry<Coach, Integer>> COACH_ENTRY_COMPARATOR =
-            new Comparator<Map.Entry<Coach, Integer>>() {
-                @Override
-                public int compare(Map.Entry<Coach, Integer> e1, Map.Entry<Coach, Integer> e2) {
-                    // По убыванию: если у второго больше, то он должен быть раньше
-                    return e2.getValue().compareTo(e1.getValue());
-                }
-            };
-
     public Timetable() {
         this.timetable = new HashMap<>();
-        this.allSessionsByDay = new HashMap<>();
 
         //Лучше наверное сразу проинициализировать дни
         for (DayOfWeek day : DayOfWeek.values()) {
             timetable.put(day, new TreeMap<>());
-            allSessionsByDay.put(day, new ArrayList<>());
         }
     }
 
@@ -50,8 +39,7 @@ public class Timetable {
         }
         daySchedule.get(time).add(trainingSession);
 
-        // Добавляем в дополнительную структуру
-        List<TrainingSession> allSessions = allSessionsByDay.get(day);
+        List<TrainingSession> allSessions = getTrainingSessionsForDay(day);
         allSessions.add(trainingSession);
 
         // Сортируем с использованием компаратора
@@ -60,23 +48,41 @@ public class Timetable {
 
     // Требуемая сложность O(1)
     public List<TrainingSession> getTrainingSessionsForDay(DayOfWeek dayOfWeek) {
-        return allSessionsByDay.get(dayOfWeek);
+        try {
+            return timetable.getOrDefault(dayOfWeek, Collections.emptyMap())
+                    .values()
+                    .stream()
+                    .flatMap(List::stream)
+                    .collect(Collectors.toList());
+        } catch (NullPointerException e) {
+            System.out.println("День недели не был задан!" + e.getMessage());
+            return new ArrayList<>();
+        }
     }
 
     // Допустимая сложность O(log(n)) или быстрее
     public List<TrainingSession> getTrainingSessionsForDayAndTime(DayOfWeek dayOfWeek, TimeOfDay timeOfDay) {
-        return timetable.get(dayOfWeek).get(timeOfDay);
+        try {
+            return timetable.get(dayOfWeek).get(timeOfDay);
+        } catch (NullPointerException e) {
+            System.out.println("День недели или время не заданы!" + e.getMessage());
+            return new ArrayList<>(); //возвращаю пустой список, наверное null было бы неверно
+        }
     }
 
     // Возвращает Map<Тренер, КоличествоТренировок> отсортированный по убыванию
     public Map<Coach, Integer> getCountByCoaches() {
         List<Map.Entry<Coach, Integer>> list = getEntries();
-
-        // Сортируем с помощью компаратора по убыванию значений
-        list.sort(COACH_ENTRY_COMPARATOR);
-
-        // Создаем LinkedHashMap для сохранения порядка
         Map<Coach, Integer> sortedMap = new LinkedHashMap<>();
+
+        // Сортируем по убыванию значений
+        list.sort(new Comparator<>() {
+            @Override
+            public int compare(Map.Entry<Coach, Integer> coach1, Map.Entry<Coach, Integer> coach2) {
+                return coach2.getValue().compareTo(coach1.getValue());
+            }
+        });
+
         for (Map.Entry<Coach, Integer> entry : list) {
             sortedMap.put(entry.getKey(), entry.getValue());
         }
