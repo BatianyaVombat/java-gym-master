@@ -33,4 +33,12 @@ public class TrainingSession {
     public TimeOfDay getTimeOfDay() {
         return timeOfDay;
     }
+
+    @Override
+    public String toString() {
+        return group +
+                "\n Тренер: " + coach +
+                "\n День недели: " + dayOfWeek +
+                "\n Время начала: " + timeOfDay;
+    }
 }

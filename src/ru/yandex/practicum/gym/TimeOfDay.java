@@ -40,4 +40,12 @@ public class TimeOfDay implements Comparable<TimeOfDay> {
     public int getMinutes() {
         return minutes;
     }
+
+    @Override
+    public String toString() {
+        if (minutes == 0 || minutes < 10) {
+            return hours + ":" + minutes + "0";
+        }
+        return hours + ":" + minutes;
+    }
 }
